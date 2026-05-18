@@ -4,39 +4,43 @@ import { navLinks } from '../../data/content'
 import { APP_NAME, CONTACT_ADDRESS, CONTACT_EMAIL, CONTACT_PHONE } from '../../utils/constants'
 
 const Footer = () => (
-  <footer className="mt-20 border-t border-[#f2eadf]/20 bg-[#1a1613]/75 backdrop-blur-xl">
-    <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 md:grid-cols-4 md:px-8">
+  <footer className="mt-24 border-t border-white/10 bg-[#0a0806]/88 backdrop-blur-xl">
+    <div className="section-shell grid gap-10 py-14 md:grid-cols-4">
       <div>
-        <h4 className="font-display text-3xl text-[#fff3e4]">{APP_NAME}</h4>
-        <p className="mt-3 max-w-xs text-sm text-[#f8e7d4]/78">Natural, emotional, and timeless visual storytelling for your most meaningful moments.</p>
+        <h4 className="font-display text-3xl text-[#f0ece5]">{APP_NAME}</h4>
+        <p className="mt-3 max-w-xs text-sm leading-relaxed text-[#9e978e]">
+          Luxury visual storytelling for weddings, fashion houses, and cinematic brand identities.
+        </p>
       </div>
       <div>
-        <h5 className="text-xs uppercase tracking-[0.23em] text-luxe-gold">Quick Links</h5>
+        <h5 className="text-xs uppercase tracking-[0.3em] text-[#c8a82e]">Navigation</h5>
         <div className="mt-4 flex flex-col gap-2">
           {navLinks.map((link) => (
-            <Link key={link.to} to={link.to} className="text-sm text-[#f8e7d4]/80 hover:text-[#fff3e4]">
+            <Link key={link.to} to={link.to} className="text-sm text-[#9e978e] transition hover:text-[#f0ece5]">
               {link.name}
             </Link>
           ))}
         </div>
       </div>
       <div>
-        <h5 className="text-xs uppercase tracking-[0.23em] text-luxe-gold">Contact</h5>
-        <div className="mt-4 space-y-2 text-sm text-[#f8e7d4]/80">
-          <p className="flex items-center gap-2"><FiMapPin /> {CONTACT_ADDRESS}</p>
-          <p className="flex items-center gap-2"><FiPhone /> {CONTACT_PHONE}</p>
-          <p className="flex items-center gap-2"><FiMail /> {CONTACT_EMAIL}</p>
+        <h5 className="text-xs uppercase tracking-[0.3em] text-[#c8a82e]">Contact</h5>
+        <div className="mt-4 space-y-3 text-sm text-[#9e978e]">
+          <p className="flex items-center gap-2"><FiMapPin className="text-[#c8a82e]" /> {CONTACT_ADDRESS}</p>
+          <p className="flex items-center gap-2"><FiPhone className="text-[#c8a82e]" /> {CONTACT_PHONE}</p>
+          <p className="flex items-center gap-2"><FiMail className="text-[#c8a82e]" /> {CONTACT_EMAIL}</p>
         </div>
       </div>
       <div>
-        <h5 className="text-xs uppercase tracking-[0.23em] text-luxe-gold">Social</h5>
-        <div className="mt-4 flex gap-3 text-[#fff3e4]">
-          <a href="https://instagram.com" target="_blank" rel="noreferrer" className="glass-card p-3 transition hover:-translate-y-1 hover:border-luxe-gold/50"><FiInstagram /></a>
-          <a href="https://facebook.com" target="_blank" rel="noreferrer" className="glass-card p-3 transition hover:-translate-y-1 hover:border-luxe-gold/50"><FiFacebook /></a>
+        <h5 className="text-xs uppercase tracking-[0.3em] text-[#c8a82e]">Social</h5>
+        <div className="mt-4 flex gap-3 text-[#f5f5f5]">
+          <a href="https://instagram.com" target="_blank" rel="noreferrer" className="glass-panel rounded-2xl p-3 transition hover:-translate-y-1 hover:border-[#d4af37]/50"><FiInstagram /></a>
+          <a href="https://facebook.com" target="_blank" rel="noreferrer" className="glass-panel rounded-2xl p-3 transition hover:-translate-y-1 hover:border-[#d4af37]/50"><FiFacebook /></a>
         </div>
       </div>
     </div>
-    <div className="border-t border-[#f2eadf]/15 py-4 text-center text-xs text-[#f8e7d4]/70">Copyright 2017@Anandi Creation. All rights reserved.</div>
+    <div className="border-t border-white/10 py-4 text-center text-xs uppercase tracking-[0.18em] text-[#7f848f]">
+      Copyright 2026 {APP_NAME}. All rights reserved.
+    </div>
   </footer>
 )
 

@@ -4,11 +4,16 @@ export default {
   theme: {
     extend: {
       colors: {
-        'luxe-gold': '#C79054',
+        'luxe-gold': '#C8A82E',
+        'luxe-champagne': '#E8D9B8',
+        'luxe-surface': '#181310',
       },
       fontFamily: {
-        sans: ['Manrope', 'sans-serif'],
-        display: ['Cormorant Garamond', 'serif'],
+        sans: ['Outfit', 'sans-serif'],
+        display: ['Bodoni Moda', 'serif'],
+      },
+      boxShadow: {
+        luxe: '0 22px 48px rgba(0, 0, 0, 0.45)',
       },
     },
   },
