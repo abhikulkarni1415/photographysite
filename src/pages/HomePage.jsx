@@ -118,9 +118,10 @@ const HomePage = () => (
       <img
         src="https://images.unsplash.com/photo-1472653525502-f9c681f9c3c7?auto=format&fit=crop&w=2100&q=80"
         alt="Cinematic photography backdrop"
-        className="absolute inset-0 h-full w-full object-cover opacity-50"
+        className="absolute inset-0 h-full w-full object-cover object-[center_20%] opacity-[0.72] contrast-[1.08] saturate-[0.9]"
       />
-      <div className="absolute inset-0 bg-gradient-to-br from-[#0d0b09]/95 via-[#0d0b09]/84 to-[#1a1510]/72" />
+      <div className="absolute inset-0 bg-gradient-to-b from-[#055365]/82 via-[#0d5f72]/66 to-[#e08f60]/62" />
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_16%,rgba(244,130,69,0.28),transparent_30%),radial-gradient(circle_at_20%_38%,rgba(44,141,146,0.24),transparent_40%),radial-gradient(circle_at_80%_66%,rgba(13,90,111,0.24),transparent_42%),linear-gradient(176deg,rgba(2,45,58,0.62),rgba(7,60,76,0.5)_46%,rgba(26,40,54,0.54)_100%)]" />
       <div className="lens-ring -right-24 top-28 h-64 w-64" />
       <div className="lens-ring -left-14 bottom-20 h-48 w-48" />
       <div className="pointer-events-none absolute inset-0 bg-grain" />
@@ -128,34 +129,34 @@ const HomePage = () => (
         <ThreeCameraScene />
       </Suspense>
 
-      <div className="section-shell relative z-20 flex min-h-screen items-center py-28">
-        <div className="max-w-3xl">
+      <div className="section-shell relative z-20 flex min-h-screen items-center py-28 lg:py-24">
+        <div className="max-w-3xl lg:max-w-[72rem] lg:scale-[0.82] lg:origin-left">
           <motion.p
             initial={{ opacity: 0, y: -18 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.55 }}
-            className="mb-6 inline-flex rounded-full border border-[#c8a82e]/45 bg-[#1a1510]/70 px-5 py-2 text-[11px] uppercase tracking-[0.35em] text-[#e8d9b8]"
+            className="mb-6 inline-flex rounded-full border border-[#f0b76a]/45 bg-[#045264]/58 px-5 py-2 text-[11px] uppercase tracking-[0.35em] text-[#f8e7cf]"
           >
-            Luxury Photography Studio
+            Anandi Creation
           </motion.p>
           <motion.h1
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.75, delay: 0.08 }}
-            className="text-5xl leading-[0.88] text-[#f0ece5] sm:text-6xl lg:text-8xl"
+            className="text-5xl leading-[0.88] text-[#f8eee0] sm:text-6xl lg:text-8xl"
           >
-            Cinematic Frames for
+            Luxury Frames for
             <br />
-            Iconic Stories.
+            Signature Stories.
           </motion.h1>
           <motion.p
             initial={{ opacity: 0, y: 28 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, delay: 0.15 }}
-            className="mt-8 max-w-xl text-base leading-relaxed text-[#9e978e]"
+            className="mt-8 max-w-xl text-base leading-relaxed text-[#d5c0a8]"
           >
-            We craft emotionally resonant visual narratives for weddings, fashion campaigns, and premium personal brands
-            through meticulous composition, cinematic light, and editorial storytelling.
+            Anandi Creation crafts emotionally resonant visual narratives for weddings, fashion campaigns, and premium
+            personal brands through meticulous composition, cinematic light, and editorial storytelling.
           </motion.p>
           <motion.div
             initial={{ opacity: 0, y: 24 }}

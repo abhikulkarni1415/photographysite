@@ -8,9 +8,9 @@ const MainLayout = () => (
   <div className="relative min-h-screen overflow-x-hidden bg-site-gradient text-white">
     <CustomCursor />
     <div className="bg-grain pointer-events-none fixed inset-0 z-0" />
-    <div className="pointer-events-none fixed -left-28 top-20 z-0 h-72 w-72 rounded-full bg-[#c8a82e]/8 blur-3xl" />
-    <div className="pointer-events-none fixed -right-20 bottom-16 z-0 h-80 w-80 rounded-full bg-[#e8d9b8]/8 blur-3xl" />
-    <div className="pointer-events-none fixed left-1/2 top-1/4 z-0 h-80 w-80 -translate-x-1/2 rounded-full bg-[#a89070]/7 blur-3xl" />
+    <div className="pointer-events-none fixed -left-28 top-20 z-0 h-72 w-72 rounded-full bg-[#f07f4a]/15 blur-3xl" />
+    <div className="pointer-events-none fixed -right-20 bottom-16 z-0 h-80 w-80 rounded-full bg-[#0e6c7c]/18 blur-3xl" />
+    <div className="pointer-events-none fixed left-1/2 top-1/4 z-0 h-80 w-80 -translate-x-1/2 rounded-full bg-[#f0b76a]/12 blur-3xl" />
     <Navbar />
     <main className="relative z-10">
       <Outlet />
