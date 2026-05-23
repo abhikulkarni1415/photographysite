@@ -1,4 +1,5 @@
 import { FiArrowUp, FiMessageCircle } from 'react-icons/fi'
+import { CONTACT_WHATSAPP_URL } from '../../utils/constants'
 
 const FloatingActions = () => {
   const scrollTop = () => window.scrollTo({ top: 0, behavior: 'smooth' })
@@ -6,7 +7,7 @@ const FloatingActions = () => {
   return (
     <div className="fixed bottom-5 right-5 z-40 flex flex-col gap-3">
       <a
-        href="https://wa.me/919876543210"
+        href={CONTACT_WHATSAPP_URL}
         target="_blank"
         rel="noreferrer"
         className="grid h-12 w-12 place-items-center rounded-full bg-green-500 text-white shadow-lg"

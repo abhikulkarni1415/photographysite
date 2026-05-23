@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import toast from 'react-hot-toast'
+import { FiMapPin, FiMessageCircle, FiPhone, FiMail } from 'react-icons/fi'
 import Seo from '../components/common/Seo'
 import { saveContactLead } from '../services/supabaseService'
-import { CONTACT_ADDRESS, CONTACT_EMAIL, CONTACT_PHONE } from '../utils/constants'
+import { CONTACT_ADDRESS, CONTACT_EMAIL, CONTACT_MAP_URL, CONTACT_PHONE, CONTACT_WHATSAPP_URL } from '../utils/constants'
 
 const initialForm = { name: '', email: '', phone: '', message: '' }
 
@@ -49,14 +50,22 @@ const ContactPage = () => {
         <aside className="space-y-4">
           <div className="glass-card p-6">
             <h3 className="font-display text-2xl text-white">Reach Us</h3>
-            <p className="mt-3 text-sm text-white/80">{CONTACT_ADDRESS}</p>
-            <p className="text-sm text-white/80">{CONTACT_PHONE}</p>
-            <p className="text-sm text-white/80">{CONTACT_EMAIL}</p>
+            <p className="mt-3 flex items-start gap-2 text-sm text-white/80"><FiMapPin className="mt-1 shrink-0 text-[#f0b76a]" /> {CONTACT_ADDRESS}</p>
+            <p className="mt-2 flex items-center gap-2 text-sm text-white/80"><FiPhone className="text-[#f0b76a]" /> {CONTACT_PHONE}</p>
+            <p className="mt-2 flex items-center gap-2 text-sm text-white/80"><FiMail className="text-[#f0b76a]" /> {CONTACT_EMAIL}</p>
+            <div className="mt-5 flex flex-wrap gap-3">
+              <a href={CONTACT_MAP_URL} target="_blank" rel="noreferrer" className="btn-secondary">
+                Open Map
+              </a>
+              <a href={CONTACT_WHATSAPP_URL} target="_blank" rel="noreferrer" className="btn-primary">
+                <FiMessageCircle className="mr-2" /> WhatsApp
+              </a>
+            </div>
           </div>
           <iframe
             title="map"
             className="h-72 w-full rounded-2xl border border-white/20"
-            src="https://maps.google.com/maps?q=jaipur&t=&z=13&ie=UTF8&iwloc=&output=embed"
+            src={`https://www.google.com/maps?q=${encodeURIComponent(CONTACT_ADDRESS)}&output=embed`}
             loading="lazy"
           />
         </aside>

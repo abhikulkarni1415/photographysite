@@ -1,63 +1,69 @@
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { motion } from 'framer-motion'
-import { FiArrowUpRight, FiAward, FiCheck, FiInstagram, FiPlay, FiStar } from 'react-icons/fi'
+import { FiArrowUpRight, FiCheck, FiInstagram, FiPlay, FiStar } from 'react-icons/fi'
 import { Link } from 'react-router-dom'
 import Seo from '../components/common/Seo'
+import { DEFAULT_HOMEPAGE_SETTINGS, getHomepageSettings } from '../services/supabaseService'
 
 const ThreeCameraScene = lazy(() => import('../components/home/ThreeCameraScene'))
 
-const categories = [
+const defaultFeaturedServices = [
   {
-    name: 'Wedding',
-    description: 'Emotion-driven wedding narratives with cinematic sequencing.',
+    name: 'Photography',
+    description: 'Elegant visual storytelling with cinematic framing and emotional depth.',
     image: 'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1200&q=80',
   },
   {
-    name: 'Fashion',
-    description: 'Editorial campaigns for luxury labels and modern couture houses.',
-    image: 'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=1200&q=80',
+    name: 'Videography',
+    description: 'Luxury-grade wedding films and event reels crafted with premium motion aesthetics.',
+    image: 'https://images.unsplash.com/photo-1485846234645-a62644f84728?auto=format&fit=crop&w=1200&q=80',
   },
   {
-    name: 'Portrait',
-    description: 'Refined portraiture with sculpted light and timeless tone.',
-    image: 'https://images.unsplash.com/photo-1487412720507-e7ab37603c6f?auto=format&fit=crop&w=1200&q=80',
+    name: 'Graphic Design',
+    description: 'Print and digital design systems that elevate your brand presence instantly.',
+    image: 'https://images.unsplash.com/photo-1455390582262-044cdead277a?auto=format&fit=crop&w=1200&q=80',
   },
   {
-    name: 'Commercial',
-    description: 'Visual assets crafted for product launches and premium brands.',
-    image: 'https://images.unsplash.com/photo-1517048676732-d65bc937f952?auto=format&fit=crop&w=1200&q=80',
+    name: 'Social Media Design',
+    description: 'Scroll-stopping social creatives tuned for engagement and conversions.',
+    image: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1200&q=80',
   },
   {
-    name: 'Travel',
-    description: 'Cinematic destination stories with atmospheric compositions.',
-    image: 'https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=1200&q=80',
+    name: 'Wedding Invitation Cards',
+    description: 'Sophisticated invitation suites that set the tone for unforgettable celebrations.',
+    image: 'https://images.unsplash.com/photo-1520854221256-17451cc331bf?auto=format&fit=crop&w=1200&q=80',
+  },
+  {
+    name: 'Album Design',
+    description: 'Museum-quality layouts for timeless stories, from intimate moments to grand events.',
+    image: 'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=1200&q=80',
   },
 ]
 
-const projects = [
-  {
-    title: 'Noir Vows in Florence',
-    subtitle: 'Destination Wedding',
-    image: 'https://images.unsplash.com/photo-1520854221256-17451cc331bf?auto=format&fit=crop&w=1200&q=80',
-    height: 'h-[300px] md:h-[520px]',
-  },
+const defaultProjects = [
   {
     title: 'The Silk Campaign',
     subtitle: 'Fashion Story',
     image: 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=1200&q=80',
-    height: 'h-[300px] md:h-[260px]',
-  },
-  {
-    title: 'Shadow and Skin',
-    subtitle: 'Portrait Set',
-    image: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=1200&q=80',
-    height: 'h-[300px] md:h-[420px]',
+    height: 'h-[300px] md:h-[460px]',
   },
   {
     title: 'Aerial Horizon',
     subtitle: 'Travel Editorial',
     image: 'https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1200&q=80',
-    height: 'h-[300px] md:h-[360px]',
+    height: 'h-[300px] md:h-[320px]',
+  },
+  {
+    title: 'Shadow and Skin',
+    subtitle: 'Portrait Set',
+    image: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=1200&q=80',
+    height: 'h-[300px] md:h-[380px]',
+  },
+  {
+    title: 'Candid Wedding Moments',
+    subtitle: 'Photography Story',
+    image: 'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=1200&q=80',
+    height: 'h-[300px] md:h-[420px]',
   },
 ]
 
@@ -74,31 +80,50 @@ const testimonials = [
   },
 ]
 
-const packages = [
-  {
-    name: 'Signature',
-    price: '$2,900',
-    notes: ['6-hour coverage', '120 retouched photos', 'Online gallery', 'Art direction call'],
-  },
-  {
-    name: 'Cinematic',
-    price: '$5,800',
-    featured: true,
-    notes: ['10-hour hybrid coverage', '350 retouched photos', '4K highlight film', 'Luxury album design'],
-  },
-  {
-    name: 'Maison',
-    price: '$9,900',
-    notes: ['2-day destination shoot', 'Unlimited selects', 'Campaign-grade color master', 'Creative production support'],
-  },
-]
-
-const instagramFeed = [
+const fallbackInstagramFeed = [
   'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=600&q=80',
   'https://images.unsplash.com/photo-1506629905607-56c0f3379f84?auto=format&fit=crop&w=600&q=80',
   'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=600&q=80',
   'https://images.unsplash.com/photo-1500917293891-ef795e70e1f6?auto=format&fit=crop&w=600&q=80',
 ]
+
+const localHighlightModules = import.meta.glob('../assets/media/highlights/*.{jpg,jpeg,png,webp,avif}', {
+  eager: true,
+  import: 'default',
+})
+
+const localHighlights = Object.entries(localHighlightModules)
+  .sort(([a], [b]) => a.localeCompare(b))
+  .map(([, image]) => image)
+
+const defaultInstagramFeed = localHighlights.length ? localHighlights : fallbackInstagramFeed
+
+const useHomepageSettings = () => {
+  const [settings, setSettings] = useState(DEFAULT_HOMEPAGE_SETTINGS)
+
+  useEffect(() => {
+    let mounted = true
+    getHomepageSettings()
+      .then((nextSettings) => {
+        if (mounted) setSettings(nextSettings)
+      })
+      .catch(() => {
+        if (mounted) setSettings(DEFAULT_HOMEPAGE_SETTINGS)
+      })
+
+    return () => {
+      mounted = false
+    }
+  }, [])
+
+  return settings
+}
+
+const mergeImages = (defaults, overrides = []) =>
+  defaults.map((item, index) => ({
+    ...item,
+    image: overrides[index] || item.image,
+  }))
 
 const fadeIn = {
   initial: { opacity: 0, y: 32 },
@@ -107,8 +132,39 @@ const fadeIn = {
   transition: { duration: 0.7, ease: 'easeOut' },
 }
 
-const HomePage = () => (
-  <>
+const HomePage = () => {
+  const homepageSettings = useHomepageSettings()
+  const [activeHero, setActiveHero] = useState(0)
+
+  const heroSlides = homepageSettings.heroSlides?.length ? homepageSettings.heroSlides : DEFAULT_HOMEPAGE_SETTINGS.heroSlides
+  const featuredServices = useMemo(
+    () => mergeImages(defaultFeaturedServices, homepageSettings.featuredServices),
+    [homepageSettings.featuredServices],
+  )
+  const projects = useMemo(
+    () => mergeImages(defaultProjects, homepageSettings.projectImages),
+    [homepageSettings.projectImages],
+  )
+  const instagramFeed = homepageSettings.instagramFeed?.length ? homepageSettings.instagramFeed : defaultInstagramFeed
+
+  useEffect(() => {
+    if (heroSlides.length <= 1) return undefined
+
+    const timer = window.setInterval(() => {
+      setActiveHero((prev) => (prev + 1) % heroSlides.length)
+    }, 4500)
+
+    return () => window.clearInterval(timer)
+  }, [heroSlides.length])
+
+  useEffect(() => {
+    setActiveHero(0)
+  }, [heroSlides.length])
+
+  const heroImage = heroSlides[activeHero] || heroSlides[0]
+
+  return (
+    <>
     <Seo
       title="Home"
       description="Luxury cinematic photography portfolio for weddings, fashion, portraits, and brand storytelling."
@@ -116,8 +172,8 @@ const HomePage = () => (
 
     <section className="relative isolate min-h-screen overflow-hidden border-b border-white/10">
       <img
-        src="https://images.unsplash.com/photo-1472653525502-f9c681f9c3c7?auto=format&fit=crop&w=2100&q=80"
-        alt="Cinematic photography backdrop"
+        src={heroImage}
+        alt=""
         className="absolute inset-0 h-full w-full object-cover object-[center_20%] opacity-[0.72] contrast-[1.08] saturate-[0.9]"
       />
       <div className="absolute inset-0 bg-gradient-to-b from-[#055365]/82 via-[#0d5f72]/66 to-[#e08f60]/62" />
@@ -180,7 +236,7 @@ const HomePage = () => (
             {[
               { label: 'Projects', value: '1.2K+' },
               { label: 'Global Clients', value: '420+' },
-              { label: 'Awards', value: '27' },
+              { label: 'Years Experience', value: '10+' },
             ].map((stat) => (
               <article key={stat.label} className="glass-panel rounded-2xl p-4">
                 <p className="text-3xl text-[#e8d9b8]">{stat.value}</p>
@@ -195,13 +251,13 @@ const HomePage = () => (
     <motion.section {...fadeIn} className="section-shell py-24">
       <div className="mb-12 flex flex-wrap items-end justify-between gap-6">
         <div>
-          <p className="text-xs uppercase tracking-[0.35em] text-[#c8a82e]">Featured Categories</p>
-          <h2 className="mt-4 text-4xl text-[#f0ece5] md:text-6xl">Designed by Light. Led by Story.</h2>
+          <p className="text-xs uppercase tracking-[0.35em] text-[#c8a82e]">Featured Services</p>
+          <h2 className="mt-4 text-4xl text-[#f0ece5] md:text-6xl">Crafted For Premium Delivery</h2>
         </div>
         <Link to="/services" className="btn-secondary">View Services</Link>
       </div>
-      <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-5">
-        {categories.map((item) => (
+      <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+        {featuredServices.map((item) => (
           <motion.article
             key={item.name}
             whileHover={{ y: -8, rotateX: 1.6, rotateY: -1.6 }}
@@ -213,6 +269,9 @@ const HomePage = () => (
             <div className="absolute bottom-0 p-5">
               <h3 className="text-2xl text-[#f0ece5]">{item.name}</h3>
               <p className="mt-2 text-sm text-[#9e978e]">{item.description}</p>
+              <Link to="/services" className="mt-4 inline-flex text-xs uppercase tracking-[0.25em] text-[#f0b76a]">
+                Learn More
+              </Link>
             </div>
           </motion.article>
         ))}
@@ -245,40 +304,21 @@ const HomePage = () => (
     </motion.section>
 
     <motion.section {...fadeIn} className="section-shell py-24">
-      <div className="grid gap-7 lg:grid-cols-[1.1fr_0.9fr]">
-        <article className="glass-panel rounded-3xl p-8 md:p-10">
-          <p className="text-xs uppercase tracking-[0.3em] text-[#c8a82e]">About the Photographer</p>
-          <h2 className="mt-4 text-4xl md:text-5xl">A Studio Built for Emotional Precision</h2>
-          <p className="mt-5 text-[#9e978e]">
-            Our team blends documentary instinct, fashion discipline, and cinematic language to create distinct visual identities.
-            Every frame is designed to feel intimate, intentional, and artfully timeless.
-          </p>
-          <div className="mt-7 grid gap-4 sm:grid-cols-2">
-            {['Color science calibrated workflow', 'Hybrid photo + film production', 'Global destination logistics', 'Luxury publication-ready retouching'].map((item) => (
-              <p key={item} className="flex items-center gap-2 text-sm text-[#f0ece5]">
-                <FiCheck className="text-[#c8a82e]" /> {item}
-              </p>
-            ))}
-          </div>
-        </article>
-
-        <article className="neu-panel rounded-3xl p-8 md:p-10">
-          <p className="text-xs uppercase tracking-[0.3em] text-[#c8a82e]">Awards / Publications</p>
-          <div className="mt-6 space-y-5 text-sm text-[#9e978e]">
-            {[
-              'Awwwards - Honorable Mention, Visual Storytelling',
-              'Vogue Wedding Circle - Editorial Feature',
-              'Frames Asia - Top 30 Cinematic Photographers',
-              'Silver Lens Guild - Craft Excellence Award',
-            ].map((award) => (
-              <div key={award} className="flex items-start gap-3 rounded-2xl border border-white/10 bg-black/20 p-4">
-                <FiAward className="mt-0.5 text-[#c8a82e]" />
-                <p>{award}</p>
-              </div>
-            ))}
-          </div>
-        </article>
-      </div>
+      <article className="glass-panel rounded-3xl p-8 md:p-10">
+        <p className="text-xs uppercase tracking-[0.3em] text-[#c8a82e]">About the Studio</p>
+        <h2 className="mt-4 text-4xl md:text-5xl">A Studio Built for Emotional Precision</h2>
+        <p className="mt-5 text-[#9e978e]">
+          Our team blends documentary instinct, fashion discipline, and cinematic language to create distinct visual identities.
+          Every frame is designed to feel intimate, intentional, and artfully timeless.
+        </p>
+        <div className="mt-7 grid gap-4 sm:grid-cols-2">
+          {['Color science calibrated workflow', 'Hybrid photo + film production', 'Global destination logistics', 'Luxury publication-ready retouching'].map((item) => (
+            <p key={item} className="flex items-center gap-2 text-sm text-[#f0ece5]">
+              <FiCheck className="text-[#c8a82e]" /> {item}
+            </p>
+          ))}
+        </div>
+      </article>
     </motion.section>
 
     <motion.section {...fadeIn} className="section-shell pb-20">
@@ -295,34 +335,11 @@ const HomePage = () => (
     </motion.section>
 
     <motion.section {...fadeIn} className="section-shell py-16">
-      <p className="text-xs uppercase tracking-[0.35em] text-[#c8a82e]">Pricing Packages</p>
-      <h2 className="mt-4 text-4xl md:text-6xl">Crafted for Premium Productions</h2>
-      <div className="mt-10 grid gap-6 lg:grid-cols-3">
-        {packages.map((pkg) => (
-          <article
-            key={pkg.name}
-            className={`rounded-3xl p-7 ${pkg.featured ? 'border border-[#c8a82e]/45 bg-gradient-to-b from-[#201a0a] to-[#120f07] shadow-luxe' : 'glass-panel'}`}
-          >
-            <p className="text-xs uppercase tracking-[0.25em] text-[#9e978e]">{pkg.name}</p>
-            <h3 className="mt-3 text-4xl text-[#f0ece5]">{pkg.price}</h3>
-            <ul className="mt-5 space-y-2 text-sm text-[#9e978e]">
-              {pkg.notes.map((note) => (
-                <li key={note} className="flex items-center gap-2">
-                  <FiCheck className="text-[#c8a82e]" /> {note}
-                </li>
-              ))}
-            </ul>
-            <Link to="/contact" className="btn-secondary mt-7 w-full justify-center">Choose Package</Link>
-          </article>
-        ))}
-      </div>
-    </motion.section>
-
-    <motion.section {...fadeIn} className="section-shell py-16">
       <div className="mb-8 flex items-center justify-between">
         <div>
           <p className="text-xs uppercase tracking-[0.35em] text-[#c8a82e]">Studio Feed</p>
           <h2 className="mt-4 text-4xl md:text-6xl">Instagram-style Highlights</h2>
+          <p className="mt-3 text-sm text-[#d5c0a8]">Add your own photos in src/assets/media/highlights and they will appear here automatically.</p>
         </div>
         <a href="https://instagram.com" target="_blank" rel="noreferrer" className="btn-secondary">
           <FiInstagram className="mr-2" /> Follow
@@ -354,7 +371,8 @@ const HomePage = () => (
         </div>
       </div>
     </motion.section>
-  </>
-)
+    </>
+  )
+}
 
 export default HomePage

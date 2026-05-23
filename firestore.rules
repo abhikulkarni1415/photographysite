@@ -1,0 +1,22 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Public users can submit contact forms.
+    match /contact_leads/{leadId} {
+      allow create: if request.resource.data.keys().hasAll(['name', 'email', 'phone', 'message'])
+        && request.resource.data.name is string
+        && request.resource.data.email is string
+        && request.resource.data.phone is string
+        && request.resource.data.message is string;
+
+      // Only signed-in admins can read/update/delete leads.
+      allow read, update, delete: if request.auth != null
+        && request.auth.token.email in ['YOUR_ADMIN_EMAIL@example.com'];
+    }
+
+    // Default deny for everything else.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -1,7 +1,10 @@
 import { useEffect, useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import toast from 'react-hot-toast'
 import { serviceGroups } from '../../data/content'
 import { listLeads, listMedia, uploadMedia } from '../../services/supabaseService'
+import { supabase } from '../../supabase/client'
 
 const chartData = [
   { month: 'Jan', projects: 24 },
@@ -20,6 +23,9 @@ const DashboardPage = () => {
   const [title, setTitle] = useState('')
   const [category, setCategory] = useState(serviceGroups[0]?.title || 'Photography')
   const [subcategory, setSubcategory] = useState('')
+  const [uploading, setUploading] = useState(false)
+
+  const isSupabaseConfigured = Boolean(supabase)
 
   useEffect(() => {
     listLeads().then(setLeads).catch(() => setLeads([]))
@@ -42,15 +48,32 @@ const DashboardPage = () => {
   )
 
   const handleUpload = async () => {
-    if (!file) return
-    const cleanSubCategory = subcategory.trim().replace(/\s+/g, '-').toLowerCase()
-    const path = `${category.toLowerCase().replace(/\s+/g, '-')}/${cleanSubCategory || 'general'}/${Date.now()}-${file.name}`
-    await uploadMedia(file, path, { title, category, subcategory })
-    const nextMedia = await listMedia()
-    setMedia(nextMedia)
-    setFile(null)
-    setTitle('')
-    setSubcategory('')
+    if (!file) {
+      toast.error('Please choose a file first')
+      return
+    }
+
+    if (!isSupabaseConfigured) {
+      toast.error('Supabase is not configured. Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in .env')
+      return
+    }
+
+    setUploading(true)
+    try {
+      const cleanSubCategory = subcategory.trim().replace(/\s+/g, '-').toLowerCase()
+      const path = `${category.toLowerCase().replace(/\s+/g, '-')}/${cleanSubCategory || 'general'}/${Date.now()}-${file.name}`
+      await uploadMedia(file, path, { title, category, subcategory })
+      const nextMedia = await listMedia()
+      setMedia(nextMedia)
+      setFile(null)
+      setTitle('')
+      setSubcategory('')
+      toast.success('Media uploaded successfully')
+    } catch (error) {
+      toast.error(error.message || 'Upload failed')
+    } finally {
+      setUploading(false)
+    }
   }
 
   return (
@@ -80,6 +103,11 @@ const DashboardPage = () => {
 
         <section className="glass-card p-4">
           <h2 className="text-lg text-white">Upload Media (Category Wise)</h2>
+          {!isSupabaseConfigured && (
+            <p className="mt-3 rounded-lg border border-[#f0b76a]/35 bg-[#2f1f12]/60 px-3 py-2 text-xs text-[#ffd9a0]">
+              Upload is disabled. Configure `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in `.env`, then restart the dev server.
+            </p>
+          )}
           <input
             value={title}
             onChange={(event) => setTitle(event.target.value)}
@@ -98,10 +126,37 @@ const DashboardPage = () => {
             className="input mt-3"
           />
           <input type="file" onChange={(event) => setFile(event.target.files?.[0] || null)} className="input mt-4" />
-          <button onClick={handleUpload} className="btn-primary mt-3">Upload Image/Video</button>
+          <button onClick={handleUpload} disabled={!isSupabaseConfigured || uploading} className="btn-primary mt-3 disabled:cursor-not-allowed disabled:opacity-55">
+            {uploading ? 'Uploading...' : 'Upload Image/Video'}
+          </button>
           <p className="mt-3 text-xs text-white/70">Use category + subcategory to keep portfolio uploads organized (for example: Album -&gt; 12x36).</p>
         </section>
       </div>
+
+      <section className="mt-6 glass-card p-4">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-lg text-white">Recent Uploads</h2>
+          <Link to="/admin/media" className="btn-secondary">Open Media Manager</Link>
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          {media.slice(0, 8).map((item) => (
+            <article key={item.id} className="overflow-hidden rounded-2xl border border-white/10 bg-white/5">
+              <div className="aspect-[4/3] bg-black/40">
+                {item.type === 'video' ? (
+                  <video src={item.url} controls className="h-full w-full object-cover" />
+                ) : (
+                  <img src={item.url} alt={item.title} className="h-full w-full object-cover" />
+                )}
+              </div>
+              <div className="p-3">
+                <p className="truncate text-sm text-white">{item.title}</p>
+                <p className="truncate text-xs text-white/60">{item.category}{item.subcategory ? ` • ${item.subcategory}` : ''}</p>
+              </div>
+            </article>
+          ))}
+          {!media.length && <p className="text-sm text-white/70">No uploads yet. Use the media manager to upload images.</p>}
+        </div>
+      </section>
 
       <section className="mt-6 glass-card p-4">
         <h2 className="mb-4 text-lg text-white">Media By Category</h2>

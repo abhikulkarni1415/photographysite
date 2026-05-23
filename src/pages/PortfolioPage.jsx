@@ -1,16 +1,26 @@
 import { useEffect, useMemo, useState } from 'react'
 import { FiX } from 'react-icons/fi'
+import { useSearchParams } from 'react-router-dom'
 import Seo from '../components/common/Seo'
 import { portfolioSeed } from '../data/content'
 import { fetchPortfolioMedia } from '../services/supabaseService'
+import { serviceGroups } from '../data/content'
 
-const categories = ['All', 'Wedding', 'Photography', 'Video', 'Album']
+const baseCategories = ['All', 'Wedding', 'Photography', 'Video', 'Album']
+const serviceCategories = serviceGroups.map((item) => item.title)
+const categories = ['All', ...Array.from(new Set([...baseCategories.slice(1), ...serviceCategories]))]
 
 const PortfolioPage = () => {
+  const [searchParams] = useSearchParams()
   const [active, setActive] = useState('All')
   const [media, setMedia] = useState(portfolioSeed)
   const [visibleCount, setVisibleCount] = useState(6)
   const [preview, setPreview] = useState(null)
+
+  useEffect(() => {
+    const service = searchParams.get('service')
+    if (service) setActive(service)
+  }, [searchParams])
 
   useEffect(() => {
     fetchPortfolioMedia().then(setMedia).catch(() => setMedia(portfolioSeed))
@@ -30,10 +40,12 @@ const PortfolioPage = () => {
     return list.slice(0, visibleCount)
   }, [media, active, visibleCount])
 
+  const displayTitle = active === 'All' ? 'Portfolio Gallery' : `${active} Gallery`
+
   return (
     <section className="mx-auto max-w-7xl px-4 py-14 md:px-8">
       <Seo title="Portfolio" description="Masonry gallery with premium previews and filtering." />
-      <h1 className="font-display text-4xl text-white md:text-6xl">Portfolio Gallery</h1>
+      <h1 className="font-display text-4xl text-white md:text-6xl">{displayTitle}</h1>
       <div className="mt-6 flex flex-wrap gap-2">
         {categories.map((cat) => (
           <button key={cat} onClick={() => setActive(cat)} className={`rounded-full px-4 py-2 text-sm ${active === cat ? 'bg-luxe-gold text-black' : 'bg-white/10 text-white'}`}>
@@ -41,6 +53,12 @@ const PortfolioPage = () => {
           </button>
         ))}
       </div>
+
+      {active !== 'All' && (
+        <p className="mt-3 max-w-3xl text-sm text-white/70">
+          Showing gallery items for {active}. If you want more images here, upload them in the Admin dashboard under this same category.
+        </p>
+      )}
 
       <div className="mt-8 columns-1 gap-4 sm:columns-2 lg:columns-3">
         {filtered.map((item) => (

@@ -57,6 +57,21 @@ src/
 3. Fill Supabase URL and anon key
 4. Ensure Supabase storage bucket exists (default: media)
 
+Required variables:
+
+```env
+VITE_FIREBASE_API_KEY=...
+VITE_FIREBASE_AUTH_DOMAIN=...
+VITE_FIREBASE_PROJECT_ID=...
+VITE_FIREBASE_STORAGE_BUCKET=...
+VITE_FIREBASE_MESSAGING_SENDER_ID=...
+VITE_FIREBASE_APP_ID=...
+
+VITE_SUPABASE_URL=...
+VITE_SUPABASE_ANON_KEY=...
+VITE_SUPABASE_MEDIA_BUCKET=media
+```
+
 ## Supabase SQL (Suggested)
 
 ```sql
@@ -87,6 +102,34 @@ create table if not exists media (
 	thumb text,
 	created_at timestamp with time zone default now()
 );
+```
+
+## Supabase Setup (Recommended)
+
+1. Open Supabase project dashboard.
+2. Go to SQL Editor and run the script in `supabase_setup.sql`.
+3. In Authentication -> Providers, keep Email enabled (for admin dashboard auth policies using authenticated role).
+4. In Storage -> Buckets, confirm `media` bucket exists and is public.
+5. Verify uploads from Admin Dashboard now go to Supabase Storage and metadata rows are created in `media` table.
+6. Verify contact form inserts rows into `contact_leads`.
+
+## Firebase Rules (Optional Fallback)
+
+The app now uses Supabase as primary source for leads/media, with Firebase Firestore as a fallback for contact leads if Supabase policies are not ready.
+
+1. In Firebase Console -> Firestore Database -> Rules.
+2. Paste rules from `firestore.rules`.
+3. Replace `YOUR_ADMIN_EMAIL@example.com` with your real admin email.
+4. Publish rules.
+
+If you use Firebase CLI:
+
+```bash
+npm install -g firebase-tools
+firebase login
+firebase init firestore
+# choose existing project and use firestore.rules
+firebase deploy --only firestore:rules
 ```
 
 ## Firebase Setup

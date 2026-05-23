@@ -79,6 +79,48 @@ export const testimonials = [
 
 export const portfolioSeed = [
   {
+    id: 13,
+    title: 'Photography Studio Portrait',
+    category: 'Photography',
+    type: 'image',
+    url: 'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=900&q=80',
+  },
+  {
+    id: 14,
+    title: 'Videography Highlight Frame',
+    category: 'Videography',
+    type: 'image',
+    url: 'https://images.unsplash.com/photo-1485846234645-a62644f84728?auto=format&fit=crop&w=900&q=80',
+  },
+  {
+    id: 15,
+    title: 'Graphic Design Layout',
+    category: 'Graphic Design',
+    type: 'image',
+    url: 'https://images.unsplash.com/photo-1455390582262-044cdead277a?auto=format&fit=crop&w=900&q=80',
+  },
+  {
+    id: 16,
+    title: 'Social Media Creative',
+    category: 'Social Media Design',
+    type: 'image',
+    url: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=900&q=80',
+  },
+  {
+    id: 17,
+    title: 'Wedding Invitation Card',
+    category: 'Wedding Invitation Cards',
+    type: 'image',
+    url: 'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=900&q=80',
+  },
+  {
+    id: 18,
+    title: 'Album Design Mockup',
+    category: 'Album Design',
+    type: 'image',
+    url: 'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=900&q=80',
+  },
+  {
     id: 1,
     title: 'Royal Wedding Prelude',
     category: 'Wedding',
